@@ -20,13 +20,20 @@ function deriveVercelOrigin(): string | null {
   return clean ? `https://${clean}` : null;
 }
 
+function normalizeVercelHost(host: string): string {
+  return `https://${host.trim().replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+}
+
 function buildOrigins(configured: string[]): string[] {
-  const set = new Set(configured);
+  const set = new Set(configured.map((o) => o.trim().replace(/\/+$/, "")).filter(Boolean));
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    set.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`);
+    set.add(normalizeVercelHost(process.env.VERCEL_PROJECT_PRODUCTION_URL));
+  }
+  if (process.env.VERCEL_BRANCH_URL) {
+    set.add(normalizeVercelHost(process.env.VERCEL_BRANCH_URL));
   }
   if (process.env.VERCEL_URL) {
-    set.add(`https://${process.env.VERCEL_URL.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`);
+    set.add(normalizeVercelHost(process.env.VERCEL_URL));
   }
   return [...set];
 }
