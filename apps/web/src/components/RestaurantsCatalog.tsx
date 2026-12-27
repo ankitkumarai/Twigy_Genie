@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Clock, Loader2, X } from "lucide-react";
 import { twiggyApi } from "../lib/api";
@@ -255,6 +256,15 @@ export function RestaurantsCatalog() {
         >
           <div>
             <h1 style={{ margin: 0 }}>{activeCityHeading}</h1>
+            {user && (
+              <p style={{ margin: "0.2rem 0 0", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                Showing {total} restaurant{total === 1 ? "" : "s"} matching your profile ({user.diet}
+                {user.allergens.length > 0 ? `, no ${user.allergens.join(", ")}` : ""}) ·{" "}
+                <Link href="/profile" style={{ color: "var(--brand)", fontWeight: 600 }}>
+                  Edit preferences
+                </Link>
+              </p>
+            )}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
             {trimmedQuery && (
